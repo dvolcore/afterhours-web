@@ -1,0 +1,9 @@
+{
+  "name": "afterhours-web-delivery",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "build": "node -e \"require('node:fs').accessSync('public/index.html')\""
+  }
+}
