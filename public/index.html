@@ -1,10 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" style="background-color:#100b10;color-scheme:dark">
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Afterhours</title>
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Afterhours" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       /* These styles make the body full-height */
@@ -23,6 +33,43 @@
         flex: 1;
       }
     </style>
+    <style id="afterhours-shell">
+      /* Painted before any script runs, so there is no white flash. Same plum-black as the app. */
+      html,
+      body {
+        height: 100dvh;
+        margin: 0;
+        background-color: #100b10;
+        color-scheme: dark;
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+      /* Controls are not text: no stray selection or callout on a tap-and-hold. Readable text and inputs stay selectable. */
+      button,
+      a,
+      [role="button"],
+      [role="tab"],
+      [role="link"],
+      [role="switch"] {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      input,
+      textarea,
+      [contenteditable="true"] {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      noscript {
+        display: block;
+        padding: 24px;
+        color: #faeef0;
+        font: 16px/1.5 system-ui, -apple-system, sans-serif;
+      }
+    </style>
   <meta name="theme-color" content="#140c11">
 <link rel="icon" href="/favicon.ico"/></head>
 
@@ -31,6 +78,6 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js" defer></script><script src="/_expo/static/js/web/__common-c8b34e70f36cd292acba788619cf3f80.js" defer></script><script src="/_expo/static/js/web/index-2d88a89aed9b55006fa32d58d14c41bf.js" defer></script>
+  <script src="/_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js" defer></script><script src="/_expo/static/js/web/__common-c71070b64a62d6672596d7af1a8829ea.js" defer></script><script src="/_expo/static/js/web/index-b31fa360df0bd2902f5bf130f148dbac.js" defer></script>
 </body>
 </html>
