@@ -1,0 +1,207 @@
+{
+  "tracks": [
+    {
+      "id": "arrival",
+      "file": "/audio/soundtrack/arrival.mp3",
+      "loopStart": 0.5,
+      "loopEnd": 86.783537,
+      "bpm": 88.98,
+      "bars": 32
+    },
+    {
+      "id": "play",
+      "file": "/audio/soundtrack/play.mp3",
+      "loopStart": 0.5,
+      "loopEnd": 79.878912,
+      "bpm": 96.72,
+      "bars": 32
+    },
+    {
+      "id": "talk",
+      "file": "/audio/soundtrack/talk.mp3",
+      "loopStart": 0.5,
+      "loopEnd": 84.39644,
+      "bpm": 68.68,
+      "bars": 24
+    },
+    {
+      "id": "heat",
+      "file": "/audio/soundtrack/heat.mp3",
+      "loopStart": 0.5,
+      "loopEnd": 88.341565,
+      "bpm": 65.58,
+      "bars": 24
+    }
+  ],
+  "songs": [
+    {
+      "id": "violin-one-true-thing",
+      "title": "One True Thing",
+      "style": "Violin R&B",
+      "mood": "talk",
+      "file": "/audio/soundtrack/songs/violin-one-true-thing.mp3",
+      "seconds": 171.6,
+      "flagship": true
+    },
+    {
+      "id": "ask-me-yourself",
+      "title": "Ask Me Yourself",
+      "style": "Country Hip Hop",
+      "mood": "play",
+      "file": "/audio/soundtrack/songs/ask-me-yourself.mp3",
+      "seconds": 176.0
+    },
+    {
+      "id": "hip-hop-rnb-find-me",
+      "title": "Find Me",
+      "style": "Hip-hop R&B",
+      "mood": "arrival",
+      "file": "/audio/soundtrack/songs/hip-hop-rnb-find-me.mp3",
+      "seconds": 155.9
+    },
+    {
+      "id": "strings-red-room",
+      "title": "Red Room",
+      "style": "Strings",
+      "mood": "heat",
+      "file": "/audio/soundtrack/songs/strings-red-room.mp3",
+      "seconds": 156.7
+    },
+    {
+      "id": "strings-your-move",
+      "title": "Your Move",
+      "style": "Strings",
+      "mood": "play",
+      "file": "/audio/soundtrack/songs/strings-your-move.mp3",
+      "seconds": 137.6
+    },
+    {
+      "id": "dancehall-red-room",
+      "title": "Red Room",
+      "style": "Dancehall",
+      "mood": "heat",
+      "file": "/audio/soundtrack/songs/dancehall-red-room.mp3",
+      "seconds": 140.8
+    },
+    {
+      "id": "reggaeton-find-me",
+      "title": "Find Me",
+      "style": "Reggaeton",
+      "mood": "arrival",
+      "file": "/audio/soundtrack/songs/reggaeton-find-me.mp3",
+      "seconds": 165.0
+    },
+    {
+      "id": "reggaeton-one-true-thing",
+      "title": "One True Thing",
+      "style": "Reggaeton",
+      "mood": "talk",
+      "file": "/audio/soundtrack/songs/reggaeton-one-true-thing.mp3",
+      "seconds": 151.6
+    },
+    {
+      "id": "reggaeton-red-room",
+      "title": "Red Room",
+      "style": "Reggaeton",
+      "mood": "heat",
+      "file": "/audio/soundtrack/songs/reggaeton-red-room.mp3",
+      "seconds": 159.2
+    },
+    {
+      "id": "reggaeton-your-move",
+      "title": "Your Move",
+      "style": "Reggaeton",
+      "mood": "play",
+      "file": "/audio/soundtrack/songs/reggaeton-your-move.mp3",
+      "seconds": 149.0
+    },
+    {
+      "id": "trap-find-me",
+      "title": "Find Me",
+      "style": "Trap",
+      "mood": "arrival",
+      "file": "/audio/soundtrack/songs/trap-find-me.mp3",
+      "seconds": 132.4
+    },
+    {
+      "id": "trap-one-true-thing",
+      "title": "One True Thing",
+      "style": "Trap",
+      "mood": "talk",
+      "file": "/audio/soundtrack/songs/trap-one-true-thing.mp3",
+      "seconds": 141.6
+    },
+    {
+      "id": "trap-red-room",
+      "title": "Red Room",
+      "style": "Trap",
+      "mood": "heat",
+      "file": "/audio/soundtrack/songs/trap-red-room.mp3",
+      "seconds": 142.0
+    },
+    {
+      "id": "trap-your-move",
+      "title": "Your Move",
+      "style": "Trap",
+      "mood": "play",
+      "file": "/audio/soundtrack/songs/trap-your-move.mp3",
+      "seconds": 146.3
+    },
+    {
+      "id": "something-left-to-learn",
+      "title": "Something Left to Learn",
+      "style": "Violin Rock",
+      "mood": "talk",
+      "file": "/audio/soundtrack/songs/something-left-to-learn.mp3",
+      "seconds": 280.4
+    },
+    {
+      "id": "someone-i-rarely-let-out",
+      "title": "Someone I Rarely Let Out",
+      "style": "Funk Alternative",
+      "mood": "talk",
+      "file": "/audio/soundtrack/songs/someone-i-rarely-let-out.mp3",
+      "seconds": 212.4
+    },
+    {
+      "id": "even-trade",
+      "title": "Even Trade",
+      "style": "Gothic Rock",
+      "mood": "heat",
+      "file": "/audio/soundtrack/songs/even-trade.mp3",
+      "seconds": 230.0
+    },
+    {
+      "id": "ring-the-bell",
+      "title": "Ring the Bell",
+      "style": "Orchestra Punk",
+      "mood": "play",
+      "file": "/audio/soundtrack/songs/ring-the-bell.mp3",
+      "seconds": 157.2
+    },
+    {
+      "id": "kitchen-after-midnight",
+      "title": "Kitchen After Midnight",
+      "style": "Rap Rock",
+      "mood": "play",
+      "file": "/audio/soundtrack/songs/kitchen-after-midnight.mp3",
+      "seconds": 166.4
+    },
+    {
+      "id": "same-brass-hook",
+      "title": "Same Brass Hook",
+      "style": "Orchestral Roots",
+      "mood": "talk",
+      "file": "/audio/soundtrack/songs/same-brass-hook.mp3",
+      "seconds": 234.1
+    },
+    {
+      "id": "small-lights",
+      "title": "Small Lights",
+      "style": "Orchestral Indie",
+      "mood": "talk",
+      "file": "/audio/soundtrack/songs/small-lights.mp3",
+      "seconds": 229.9
+    }
+  ]
+}
