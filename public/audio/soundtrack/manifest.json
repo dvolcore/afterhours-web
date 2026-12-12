@@ -188,6 +188,14 @@
       "seconds": 166.4
     },
     {
+      "id": "look-at-me-again",
+      "title": "Look at Me Again",
+      "style": "Orchestral R&B",
+      "mood": "heat",
+      "file": "/audio/soundtrack/songs/look-at-me-again.mp3",
+      "seconds": 302.4
+    },
+    {
       "id": "same-brass-hook",
       "title": "Same Brass Hook",
       "style": "Orchestral Roots",
