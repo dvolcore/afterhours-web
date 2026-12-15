@@ -278,5 +278,102 @@
     "start": 0,
     "scene": "Underground passages and after the reveal",
     "file": "/audio/score/shadows.mp3"
+  },
+  "partGold": {
+    "title": "Two Halves · Gold",
+    "take": "A",
+    "suno": "https://suno.com/song/fb562047-f840-4f58-9379-d3f6df2cf81c",
+    "source": "45 - The Guest Without a Face A (Slasher Ballroom).mp3",
+    "collection": "V16",
+    "seconds": 38,
+    "scene": "Gold investigates a record",
+    "file": "/audio/score/part-gold.mp3",
+    "arrangement": "Original 6/8 arrangement using the opening samples of Gold and Silver",
+    "samples": [
+      {
+        "source": "45 - The Guest Without a Face A (Slasher Ballroom).mp3",
+        "suno": "https://suno.com/song/fb562047-f840-4f58-9379-d3f6df2cf81c",
+        "start": 0.36,
+        "end": 1.26
+      },
+      {
+        "source": "47 - Midnight Waltz in the Cellar A (Slasher Ballroom).mp3",
+        "suno": "https://suno.com/song/9632d8b7-bb5f-43fe-a408-7d90dc41cb79",
+        "start": 0,
+        "end": 0.8
+      }
+    ]
+  },
+  "partSilver": {
+    "title": "Two Halves · Silver",
+    "take": "A",
+    "suno": "https://suno.com/song/9632d8b7-bb5f-43fe-a408-7d90dc41cb79",
+    "source": "47 - Midnight Waltz in the Cellar A (Slasher Ballroom).mp3",
+    "collection": "V16",
+    "seconds": 38,
+    "scene": "Silver investigates a record",
+    "file": "/audio/score/part-silver.mp3",
+    "arrangement": "Original 6/8 arrangement using the opening samples of Gold and Silver",
+    "samples": [
+      {
+        "source": "45 - The Guest Without a Face A (Slasher Ballroom).mp3",
+        "suno": "https://suno.com/song/fb562047-f840-4f58-9379-d3f6df2cf81c",
+        "start": 0.36,
+        "end": 1.26
+      },
+      {
+        "source": "47 - Midnight Waltz in the Cellar A (Slasher Ballroom).mp3",
+        "suno": "https://suno.com/song/9632d8b7-bb5f-43fe-a408-7d90dc41cb79",
+        "start": 0,
+        "end": 0.8
+      }
+    ]
+  },
+  "together": {
+    "title": "Two Halves · Duet",
+    "take": "A",
+    "suno": "https://suno.com/song/9632d8b7-bb5f-43fe-a408-7d90dc41cb79",
+    "source": "47 - Midnight Waltz in the Cellar A (Slasher Ballroom).mp3",
+    "collection": "V16",
+    "seconds": 38,
+    "scene": "The two records come together",
+    "file": "/audio/score/together.mp3",
+    "arrangement": "Original 6/8 arrangement using the opening samples of Gold and Silver",
+    "samples": [
+      {
+        "source": "45 - The Guest Without a Face A (Slasher Ballroom).mp3",
+        "suno": "https://suno.com/song/fb562047-f840-4f58-9379-d3f6df2cf81c",
+        "start": 0.36,
+        "end": 1.26
+      },
+      {
+        "source": "47 - Midnight Waltz in the Cellar A (Slasher Ballroom).mp3",
+        "suno": "https://suno.com/song/9632d8b7-bb5f-43fe-a408-7d90dc41cb79",
+        "start": 0,
+        "end": 0.8
+      }
+    ]
+  },
+  "letter": {
+    "title": "Un Paso Más",
+    "take": "B",
+    "suno": "https://suno.com/song/a65bc691-7636-4341-bf95-4bbaf106b925",
+    "source": "08 - Un Paso Más B (Slow Dance).mp3",
+    "collection": "V17",
+    "seconds": 8,
+    "start": 232,
+    "scene": "First private message opened · instrumental",
+    "file": "/audio/score/letter.mp3"
+  },
+  "echo": {
+    "title": "Devagar",
+    "take": "B",
+    "suno": "https://suno.com/song/2cb9140e-a9f2-4e7e-9b98-dc4f82abcdbd",
+    "source": "32 - Devagar B (The Kiss).mp3",
+    "collection": "V17",
+    "seconds": 18,
+    "start": 204,
+    "scene": "Second victim discovered · instrumental reprise",
+    "file": "/audio/score/echo.mp3"
   }
 }
