@@ -1,0 +1,282 @@
+{
+  "gates": {
+    "title": "The Gates Open",
+    "take": "B",
+    "suno": "https://suno.com/song/7a989475-d510-4e7a-a0dd-81538757e1b1",
+    "source": "02 - The Gates Open B (Epic Opening).mp3",
+    "collection": "V16",
+    "seconds": 42,
+    "scene": "Lobby and first arrival",
+    "file": "/audio/score/gates.mp3"
+  },
+  "gold": {
+    "title": "The Guest Without a Face",
+    "take": "A",
+    "suno": "https://suno.com/song/fb562047-f840-4f58-9379-d3f6df2cf81c",
+    "source": "45 - The Guest Without a Face A (Slasher Ballroom).mp3",
+    "collection": "V16",
+    "seconds": 37,
+    "scene": "Gold sends the first line",
+    "file": "/audio/score/gold.mp3"
+  },
+  "silver": {
+    "title": "Midnight Waltz in the Cellar",
+    "take": "A",
+    "suno": "https://suno.com/song/9632d8b7-bb5f-43fe-a408-7d90dc41cb79",
+    "source": "47 - Midnight Waltz in the Cellar A (Slasher Ballroom).mp3",
+    "collection": "V16",
+    "seconds": 37,
+    "scene": "Silver answers",
+    "file": "/audio/score/silver.mp3"
+  },
+  "secret": {
+    "title": "Hold Me Like a Secret",
+    "take": "B",
+    "suno": "https://suno.com/song/f5c3e22a-2974-42b3-93ff-3f8706eec8fd",
+    "source": "06 - Hold Me Like a Secret B (Slow Dance).mp3",
+    "collection": "V17",
+    "seconds": 48,
+    "scene": "The private pact",
+    "file": "/audio/score/secret.mp3"
+  },
+  "masks": {
+    "title": "Masks On",
+    "take": "A",
+    "suno": "https://suno.com/song/a88d9b35-ee68-498a-8f5f-1bc213363fc8",
+    "source": "03 - Masks On A (Epic Opening).mp3",
+    "collection": "V16",
+    "seconds": 58,
+    "scene": "The procession into the Great Hall",
+    "file": "/audio/score/masks.mp3"
+  },
+  "dance": {
+    "title": "Fuego en el Salón",
+    "take": "B",
+    "suno": "https://suno.com/song/e97eab4f-5810-42c9-b83f-b120f03e8062",
+    "source": "14 - Fuego en el Salón B (Fast Dance).mp3",
+    "collection": "V17",
+    "seconds": 50,
+    "scene": "Ballroom",
+    "file": "/audio/score/dance.mp3"
+  },
+  "toast": {
+    "title": "The Quiet Part",
+    "take": "B",
+    "suno": "https://suno.com/song/0276ce24-b70f-475c-8434-323cc12bf0de",
+    "source": "The Quiet Part B.m4a",
+    "collection": "V19",
+    "seconds": 30,
+    "scene": "Champagne Lounge",
+    "file": "/audio/score/toast.mp3"
+  },
+  "garden": {
+    "title": "Ìfẹ́ Mi",
+    "take": "A",
+    "suno": "https://suno.com/song/77af683d-4ae6-49db-93d9-aa8a83aa8cb3",
+    "source": "09 - Ìfẹ́ Mi A (Slow Dance).mp3",
+    "collection": "V17",
+    "seconds": 55,
+    "scene": "Moonlit gardens",
+    "file": "/audio/score/garden.mp3"
+  },
+  "key": {
+    "title": "Who Holds the Key",
+    "take": "A",
+    "suno": "https://suno.com/song/434e7ddc-4236-49e7-aeae-2c3f72505a37",
+    "source": "41 - Who Holds the Key A (Dungeon).mp3",
+    "collection": "V16",
+    "seconds": 42,
+    "scene": "A locked room or a hidden passage",
+    "file": "/audio/score/key.mp3"
+  },
+  "below": {
+    "title": "Below the Ballroom",
+    "take": "A",
+    "suno": "https://suno.com/song/fd92baa4-63b0-4e6a-84e9-aaa80d00c3ba",
+    "source": "39 - Below the Ballroom A (Dungeon).mp3",
+    "collection": "V16",
+    "seconds": 54,
+    "scene": "Below the ballroom",
+    "file": "/audio/score/below.mp3"
+  },
+  "danger": {
+    "title": "The Locked Room",
+    "take": "B",
+    "suno": "https://suno.com/song/65625056-ba68-4579-87bc-f28e391bd8f8",
+    "source": "44 - The Locked Room B (Dungeon).mp3",
+    "collection": "V16",
+    "seconds": 34,
+    "scene": "The gaol and the cistern",
+    "file": "/audio/score/danger.mp3"
+  },
+  "duet": {
+    "title": "Count to Three",
+    "take": "A",
+    "suno": "https://suno.com/song/c916dd2d-b867-45c8-9a17-fe144308b875",
+    "source": "33 - Count to Three A (The Kiss).mp3",
+    "collection": "V17",
+    "seconds": 50,
+    "scene": "The winter salon",
+    "file": "/audio/score/duet.mp3"
+  },
+  "silk": {
+    "title": "Slow Fire",
+    "take": "B",
+    "suno": "https://suno.com/song/a8136104-628a-47e9-9fa1-0c7634b963c9",
+    "source": "38 - Slow Fire B (The Night).mp3",
+    "collection": "V17",
+    "seconds": 60,
+    "scene": "Silk Suite",
+    "file": "/audio/score/silk.mp3"
+  },
+  "find": {
+    "title": "Find Me",
+    "take": "Hip-hop / R&B",
+    "suno": "https://suno.com/song/4e96a34e-0db8-4897-ae7c-3c3fc237f3a5",
+    "file": "/audio/soundtrack/songs/hip-hop-rnb-find-me.mp3",
+    "scene": "Find the One"
+  },
+  "meet": {
+    "title": "Un Paso Más",
+    "take": "B",
+    "suno": "https://suno.com/song/a65bc691-7636-4341-bf95-4bbaf106b925",
+    "source": "08 - Un Paso Más B (Slow Dance).mp3",
+    "collection": "V17",
+    "seconds": 93,
+    "start": 81.8,
+    "scene": "First offer and answer · chorus",
+    "file": "/audio/score/meet.mp3"
+  },
+  "flirt": {
+    "title": "Devagar",
+    "take": "A",
+    "suno": "https://suno.com/song/204d1bdc-1271-46de-bf3c-7bb678b0161f",
+    "source": "31 - Devagar A (The Kiss).mp3",
+    "collection": "V17",
+    "seconds": 94,
+    "start": 0,
+    "scene": "Two truths and a private question",
+    "file": "/audio/score/flirt.mp3"
+  },
+  "rival": {
+    "title": "Devagar",
+    "take": "B",
+    "suno": "https://suno.com/song/2cb9140e-a9f2-4e7e-9b98-dc4f82abcdbd",
+    "source": "32 - Devagar B (The Kiss).mp3",
+    "collection": "V17",
+    "seconds": 80,
+    "start": 0,
+    "scene": "A stranger cuts in",
+    "file": "/audio/score/rival.mp3"
+  },
+  "wager": {
+    "title": "Midnight Waltz in the Cellar",
+    "take": "B",
+    "suno": "https://suno.com/song/105325a9-c686-45d3-97dd-239546aeebd1",
+    "source": "48 - Midnight Waltz in the Cellar B (Slasher Ballroom).mp3",
+    "collection": "V16",
+    "seconds": 76,
+    "start": 0,
+    "scene": "The wager and the card table",
+    "file": "/audio/score/wager.mp3"
+  },
+  "reveal": {
+    "title": "The Guest Without a Face",
+    "take": "B",
+    "suno": "https://suno.com/song/421246e5-d168-43bd-9606-5f311b9b06c7",
+    "source": "46 - The Guest Without a Face B (Slasher Ballroom).mp3",
+    "collection": "V16",
+    "seconds": 72,
+    "start": 0,
+    "scene": "Connecting the evidence",
+    "file": "/audio/score/reveal.mp3"
+  },
+  "morgue": {
+    "title": "The Locked Room",
+    "take": "A",
+    "suno": "https://suno.com/song/d06ec2cd-2da0-43be-b031-ab766c48e62b",
+    "source": "43 - The Locked Room A (Dungeon).mp3",
+    "collection": "V16",
+    "seconds": 70,
+    "start": 0,
+    "scene": "Salt Morgue and the second victim",
+    "file": "/audio/score/morgue.mp3"
+  },
+  "private": {
+    "title": "Habibi, Lock the Door",
+    "take": "A",
+    "suno": "https://suno.com/song/a2dc089b-6247-4768-936b-67ced45ab84b",
+    "source": "35 - Habibi, Lock the Door A (The Night).mp3",
+    "collection": "V17",
+    "seconds": 92,
+    "start": 0,
+    "scene": "The private invitation and velvet study",
+    "file": "/audio/score/private.mp3"
+  },
+  "home": {
+    "title": "Un Paso Más",
+    "take": "A",
+    "suno": "https://suno.com/song/071e8d94-1870-4091-a40b-d4750e5c3ebc",
+    "source": "07 - Un Paso Más A (Slow Dance).mp3",
+    "collection": "V17",
+    "seconds": 110,
+    "start": 0,
+    "scene": "Reunion at the Glass Retreat",
+    "file": "/audio/score/home.mp3"
+  },
+  "procession": {
+    "title": "The Gates Open",
+    "take": "A",
+    "suno": "https://suno.com/song/aef9f261-07f6-4ec7-8dcb-4d7b2499cdc9",
+    "source": "01 - The Gates Open A (Epic Opening).mp3",
+    "collection": "V16",
+    "seconds": 100,
+    "start": 0,
+    "scene": "Lobby overture variation",
+    "file": "/audio/score/procession.mp3"
+  },
+  "promise": {
+    "title": "Hold Me Like a Secret",
+    "take": "A",
+    "suno": "https://suno.com/song/d54da4b3-c4bf-4044-88f3-d389b45f2d98",
+    "source": "05 - Hold Me Like a Secret A (Slow Dance).mp3",
+    "collection": "V17",
+    "seconds": 88,
+    "start": 0,
+    "scene": "Waiting for a reply",
+    "file": "/audio/score/promise.mp3"
+  },
+  "pursuit": {
+    "title": "Spin Me Twice",
+    "take": "B",
+    "suno": "https://suno.com/song/598cc773-70a7-4c75-a9dd-ae9eb0aed047",
+    "source": "12 - Spin Me Twice B (Fast Dance).mp3",
+    "collection": "V17",
+    "seconds": 78,
+    "start": 0,
+    "scene": "Dance challenge and the music room",
+    "file": "/audio/score/pursuit.mp3"
+  },
+  "whisper": {
+    "title": "Who Holds the Key",
+    "take": "B",
+    "suno": "https://suno.com/song/ff58ffcc-72f5-4bdd-9b05-f9e49ca41af6",
+    "source": "42 - Who Holds the Key B (Dungeon).mp3",
+    "collection": "V16",
+    "seconds": 80,
+    "start": 0,
+    "scene": "Cliff belfry and witness accounts",
+    "file": "/audio/score/whisper.mp3"
+  },
+  "shadows": {
+    "title": "Below the Ballroom",
+    "take": "B",
+    "suno": "https://suno.com/song/26d9bf80-b4c7-47ca-9f28-d1844f966a12",
+    "source": "40 - Below the Ballroom B (Dungeon).mp3",
+    "collection": "V16",
+    "seconds": 75,
+    "start": 0,
+    "scene": "Underground passages and after the reveal",
+    "file": "/audio/score/shadows.mp3"
+  }
+}
