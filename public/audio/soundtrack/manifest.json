@@ -218,6 +218,142 @@
       "mood": "talk",
       "file": "/audio/soundtrack/songs/small-lights.mp3",
       "seconds": 229.9
+    },
+    {
+      "id": "guest-without-a-face",
+      "title": "The Guest Without a Face",
+      "style": "Suspense",
+      "mood": "arrival",
+      "file": "/audio/soundtrack/songs/guest-without-a-face.mp3",
+      "seconds": 208.0
+    },
+    {
+      "id": "midnight-waltz",
+      "title": "Midnight Waltz in the Cellar",
+      "style": "Suspense",
+      "mood": "arrival",
+      "file": "/audio/soundtrack/songs/midnight-waltz.mp3",
+      "seconds": 192.8
+    },
+    {
+      "id": "hold-me-like-a-secret",
+      "title": "Hold Me Like a Secret",
+      "style": "Soul",
+      "mood": "talk",
+      "file": "/audio/soundtrack/songs/hold-me-like-a-secret.mp3",
+      "seconds": 290.0
+    },
+    {
+      "id": "devagar",
+      "title": "Devagar",
+      "style": "Bossa nova",
+      "mood": "talk",
+      "file": "/audio/soundtrack/songs/devagar.mp3",
+      "seconds": 218.0
+    },
+    {
+      "id": "spin-me-twice",
+      "title": "Spin Me Twice",
+      "style": "Amapiano",
+      "mood": "play",
+      "file": "/audio/soundtrack/songs/spin-me-twice.mp3",
+      "seconds": 246.4
+    },
+    {
+      "id": "masks-on",
+      "title": "Masks On",
+      "style": "Opening score",
+      "mood": "arrival",
+      "file": "/audio/soundtrack/songs/masks-on.mp3",
+      "seconds": 239.6
+    },
+    {
+      "id": "fuego-en-el-salon",
+      "title": "Fuego en el Sal\u00f3n",
+      "style": "Salsa",
+      "mood": "play",
+      "file": "/audio/soundtrack/songs/fuego-en-el-salon.mp3",
+      "seconds": 246.8
+    },
+    {
+      "id": "the-quiet-part",
+      "title": "The Quiet Part",
+      "style": "Ballroom hip-hop",
+      "mood": "play",
+      "file": "/audio/soundtrack/songs/the-quiet-part.mp3",
+      "seconds": 237.5
+    },
+    {
+      "id": "ife-mi",
+      "title": "\u00ccf\u1eb9\u0301 Mi",
+      "style": "Afro ballad",
+      "mood": "talk",
+      "file": "/audio/soundtrack/songs/ife-mi.mp3",
+      "seconds": 222.3
+    },
+    {
+      "id": "who-holds-the-key",
+      "title": "Who Holds the Key",
+      "style": "Underground score",
+      "mood": "arrival",
+      "file": "/audio/soundtrack/songs/who-holds-the-key.mp3",
+      "seconds": 128.4
+    },
+    {
+      "id": "below-the-ballroom",
+      "title": "Below the Ballroom",
+      "style": "Underground score",
+      "mood": "arrival",
+      "file": "/audio/soundtrack/songs/below-the-ballroom.mp3",
+      "seconds": 162.8
+    },
+    {
+      "id": "the-locked-room",
+      "title": "The Locked Room",
+      "style": "Underground score",
+      "mood": "arrival",
+      "file": "/audio/soundtrack/songs/the-locked-room.mp3",
+      "seconds": 178.8
+    },
+    {
+      "id": "count-to-three",
+      "title": "Count to Three",
+      "style": "Lovers rock",
+      "mood": "heat",
+      "file": "/audio/soundtrack/songs/count-to-three.mp3",
+      "seconds": 221.7
+    },
+    {
+      "id": "slow-fire",
+      "title": "Slow Fire",
+      "style": "Neo-soul",
+      "mood": "heat",
+      "file": "/audio/soundtrack/songs/slow-fire.mp3",
+      "seconds": 243.1
+    },
+    {
+      "id": "red-velvet",
+      "title": "Red Velvet",
+      "style": "Trap soul",
+      "mood": "heat",
+      "file": "/audio/soundtrack/songs/red-velvet.mp3",
+      "seconds": 182.8
+    },
+    {
+      "id": "the-invitation",
+      "title": "The Invitation",
+      "style": "Hip-hop R&B",
+      "mood": "arrival",
+      "file": "/audio/soundtrack/songs/the-invitation.mp3",
+      "seconds": 177.6
+    },
+    {
+      "id": "the-wager",
+      "title": "The Wager",
+      "style": "Pop & R&B",
+      "mood": "play",
+      "file": "/audio/soundtrack/songs/the-wager.mp3",
+      "seconds": 111.2
     }
   ]
 }
