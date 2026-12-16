@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="en" style="background-color:#100b10;color-scheme:dark">
+<html lang="en" style="background-color:#08090b;color-scheme:dark">
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Afterhours</title>
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#08090b" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="referrer" content="no-referrer" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -39,7 +40,7 @@
       body {
         height: 100dvh;
         margin: 0;
-        background-color: #100b10;
+        background-color: #08090b;
         color-scheme: dark;
         overscroll-behavior: none;
         -webkit-tap-highlight-color: transparent;
@@ -66,11 +67,64 @@
       noscript {
         display: block;
         padding: 24px;
-        color: #faeef0;
+        color: #f7f4ef;
         font: 16px/1.5 system-ui, -apple-system, sans-serif;
       }
     </style>
-  <meta name="theme-color" content="#140c11">
+    <style id="afterhours-arrival">
+      /* Keep the film, playback timing and responsive scene layout in CastleArrival. */
+      body .ah-estate { background: #08090b; color: #f7f4ef }
+      body .ah-estate .ae-page::before { background: #08090bf5 }
+      body .ah-estate .ae-controls button {
+        background: #08090bb3;
+        border-color: #c8cdd573;
+      }
+      body .ah-estate .ae-invite::before {
+        content: "";
+        display: block;
+        margin: 0 auto;
+        width: clamp(52px, 7.2svh, 74px);
+        aspect-ratio: 158/117;
+        background: url("/icons/house-mask.svg") center/contain no-repeat;
+        filter: drop-shadow(0 2px 6px #08090b);
+      }
+      body .ah-estate .ae-chapters span { background: #c8cdd54d }
+      body .ah-estate .ae-chapters [data-past=true] span { background: #e0c17f }
+      body .ah-estate .ae-chapters [aria-current=step] span {
+        background: #831b2c;
+        box-shadow: 0 0 0 1px #d83b4d, 0 0 12px #d83b4d80;
+      }
+      body .ah-estate .ae-chapters i { background: #e85465 }
+      body .ah-estate .ae-brand { color: #e0c17f; text-shadow: 0 1px 5px #08090b }
+      body .ah-estate h1 { text-shadow: 0 2px 14px #08090b }
+      body .ah-estate .ae-tease { color: #f7f4ef }
+      body .ah-estate .ae-notice, body .ah-estate .ae-guide { color: #c8cdd5 }
+      body .ah-estate .ae-enter {
+        border-color: #f5dfac;
+        background: linear-gradient(112deg, #caaa67, #f5dfac 23%, #ecd298 46%, #d1ac65 84%, #e7c98a);
+        color: #16130f;
+        box-shadow: 0 4px 16px #08090b80;
+      }
+      @media (max-height: 715px) {
+        body .ah-estate .ae-invite::before { width: 40px }
+      }
+      @media (orientation: landscape) and (max-height: 525px) {
+        body .ah-estate .ae-invite::before { display: none }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        body .ah-estate .ae-invite::before { animation: crest-arrival 960ms ease-in-out backwards }
+        @keyframes crest-arrival {
+          from { opacity: 0; transform: perspective(220px) translateY(12px) rotateY(-82deg) scale(.68) }
+          32% { opacity: 1 }
+          65% {
+            transform: perspective(220px) translateY(-3px) rotateY(14deg) scale(1.09);
+            filter: drop-shadow(0 2px 6px #08090b) brightness(1.22);
+          }
+          to { opacity: 1; transform: perspective(220px) translateY(0) rotateY(0) scale(1) }
+        }
+      }
+    </style>
+  <meta name="theme-color" content="#08090b">
 <link rel="icon" href="/favicon.ico"/></head>
 
   <body>
@@ -79,6 +133,6 @@
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
     <script defer src="/studio-launch.js"></script>
-  <script src="/_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js" defer></script><script src="/_expo/static/js/web/__common-25b49d028cd3766563ba7f4be1986695.js" defer></script><script src="/_expo/static/js/web/index-dcc0e1c008eaa960788e709385a804a6.js" defer></script>
+  <script src="/_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js" defer></script><script src="/_expo/static/js/web/__common-1c8426f825d0555a362c28bef4d46995.js" defer></script><script src="/_expo/static/js/web/index-b3d97c88ee3a3c671d0aada1eb26425c.js" defer></script>
 </body>
 </html>

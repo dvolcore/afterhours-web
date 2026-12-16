@@ -29,10 +29,10 @@ const OFFLINE_HTML =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
   '<meta name="color-scheme" content="dark"><title>Afterhours</title>' +
-  '<style>html,body{margin:0;height:100%;background:#100b10;color:#faeef0;font:17px/1.5 system-ui,-apple-system,sans-serif}' +
+  '<style>html,body{margin:0;height:100%;background:#08090b;color:#f7f4ef;font:17px/1.5 system-ui,-apple-system,sans-serif}' +
   'main{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:32px;box-sizing:border-box;max-width:480px;margin:0 auto}' +
-  'h1{font:600 30px/1.2 Georgia,serif;margin:0 0 12px}p{margin:0 0 24px;color:#d9c6d0}' +
-  'button{font:600 17px system-ui,sans-serif;min-height:48px;padding:0 28px;border:0;border-radius:24px;background:#cf536f;color:#faeef0}</style></head>' +
+  'h1{font:600 30px/1.2 Georgia,serif;margin:0 0 12px}p{margin:0 0 24px;color:#c8cdd5}' +
+  'button{font:600 17px system-ui,sans-serif;min-height:48px;padding:0 28px;border:0;border-radius:24px;background:#8c1228;color:#f7f4ef}</style></head>' +
   '<body><main data-offline-page="true"><h1>You are offline</h1>' +
   '<p>Afterhours needs a connection to open. Your things are safe and nothing is lost. Try again when you are back online.</p>' +
   '<button onclick="location.reload()">Try again</button></main></body></html>';
