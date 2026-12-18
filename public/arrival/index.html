@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>After Hours · Arrival</title>
+<link rel="stylesheet" href="arrival.css">
+<script defer src="scenes.js"></script>
+<script defer src="arrival-score.js"></script>
+<script defer src="arrival.js"></script>
+</head>
+<body>
+<div id="locked" hidden>
+  <h1>After Hours</h1>
+  <p>Open the arrival from your paired session.</p>
+</div>
+<div id="arrival" class="arrival" hidden>
+  <header class="bar">
+    <div class="brand"><span>After Hours</span><span id="seat"></span></div>
+    <div class="tools">
+      <button id="captions" type="button" aria-pressed="true">Captions</button>
+      <button id="sound" type="button" aria-pressed="true">Sound</button>
+      <button id="exit" type="button">Exit</button>
+    </div>
+  </header>
+  <main id="stage" class="stage" aria-labelledby="scene-title">
+    <div class="picture" id="picture">
+      <img id="backdrop" alt="" aria-hidden="true" />
+      <img id="still" alt="" />
+      <figure id="note" class="prop-note" hidden aria-hidden="true"></figure>
+      <video id="film" playsinline preload="metadata" aria-label="Scene film"></video>
+      <img id="held-frame" alt="" aria-hidden="true" hidden />
+      <p id="caption" class="caption" hidden></p>
+      <span id="picture-label" class="picture-label" hidden>Scene card · Film pending</span>
+    </div>
+    <section class="scene" id="scene">
+      <h1 id="scene-title" tabindex="-1"></h1>
+      <div id="copy"></div>
+      <p id="status" role="status" hidden></p>
+      <div class="actions" id="actions"></div>
+    </section>
+  </main>
+  <footer class="bar foot">
+    <button id="skip" type="button">Skip arrival</button>
+  </footer>
+</div>
+</body>
+</html>
