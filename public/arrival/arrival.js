@@ -449,12 +449,16 @@
     function bufferedStart() {
       const edge = bufferedEdge();
       if (!edge) return false;
-      if (clip.played) return edge - film.currentTime >= 5.2 || edge >= (scene.end || film.duration) - .1;
+      if (clip.played) return edge - film.currentTime >= (gecko ? 5.2 : 3.4) || edge >= (scene.end || film.duration) - .1;
+      // Chromium may stop preloading the office before the tap. Waiting for
+      // another progress event then burns the entire 4.3 s startup budget.
+      if (office && chromium && edge >= 2 && film.networkState === film.NETWORK_IDLE &&
+          film.readyState === film.HAVE_ENOUGH_DATA) return true;
       return edge >= reserve || (gecko && edge >= 3.5 && film.readyState === 4);
     }
 
     // Firefox can still report HAVE_ENOUGH_DATA for seconds after a freeze.
-    // Stop both clocks together only when the download has stopped advancing.
+    // Chromium can starve even with progress. Guard the last 250 ms of the office film.
     let lastEdge = 0, advancedAt = 0, nextCheck = 0;
     function holdForData(now) {
       if (film.seeking || now < nextCheck) return false;
@@ -464,8 +468,9 @@
         lastEdge = edge;
         advancedAt = now;
       }
-      if (!edge || now - advancedAt < 700 || edge - film.currentTime > 2 ||
-          edge >= (scene.end || film.duration) - .1) return false;
+      if (!edge || edge >= (scene.end || film.duration) - .1) return false;
+      const ahead = edge - film.currentTime;
+      if (gecko ? (now - advancedAt < 700 || ahead > 2) : ahead > .25) return false;
       clip.preroll = setTimeout(fail, 25000);
       film.pause();
       music.suspendTimed();
@@ -574,7 +579,7 @@
     }
     function followFilm(now) {
       if (activeFilm !== clip || film.paused || clip.failed) return;
-      if (finishAtCut() || (gecko && holdForData(now))) return;
+      if (finishAtCut() || ((gecko || (chromium && office && mobile)) && holdForData(now))) return;
       syncMusic();
       clip.tick = requestAnimationFrame(followFilm);
     }
