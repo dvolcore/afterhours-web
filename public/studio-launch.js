@@ -90,9 +90,35 @@
   sound.onclick = () => { mute(!film.muted); showControls(); };
   film.onclick = showControls;
   film.onplaying = () => { played = true; clearTimeout(deadline); showControls(); };
-  film.onended = film.onerror = finish;
+  film.onended = finish;
   film.ontimeupdate = watchdog;
-  film.src = '/film/after-hours/seal-v2-lite.mp4';
+  const connection = window.navigator?.connection;
+  const mobileFilm = window.matchMedia('(max-width: 800px)').matches
+    || connection?.saveData || connection?.downlink < 4
+    || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+  const fullIntro = '/film/after-hours/seal-v2-lite.mp4';
+  const compactIntro = '/film/after-hours/lite/seal-v2-lite.mp4';
+  film.src = mobileFilm ? compactIntro : fullIntro;
+  function playIntro() {
+    const source = film.src;
+    film.play().catch(error => {
+      if (finished || source !== film.src) return;
+      if (!film.muted && error.name === 'NotAllowedError') {
+        // Mobile browsers may require a gesture for sound, but permit silent playback.
+        mute(true);
+        playIntro();
+      } else if (error.name === 'NotAllowedError') finish();
+      else unavailable();
+    });
+  }
+  function unavailable() {
+    if (finished) return;
+    if (!played && film.src.endsWith(compactIntro)) {
+      film.src = fullIntro;
+      playIntro();
+    } else finish();
+  }
+  film.onerror = unavailable;
   watchdog();
   // Absolute, counted from the start of navigation, not from the last progress event. A page the browser loaded ahead of
   // time starts counting when it is really shown.
@@ -105,10 +131,5 @@
   if (document.prerendering) document.addEventListener('prerenderingchange', arm, { once: true });
   else arm();
   if (finished) return;
-  film.play().catch(error => {
-    if (finished || film.muted || error.name !== 'NotAllowedError') return finish();
-    // Most mobile browsers require a gesture for sound, but permit silent playback.
-    mute(true);
-    film.play().catch(finish);
-  });
+  playIntro();
 })();

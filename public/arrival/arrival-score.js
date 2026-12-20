@@ -3,7 +3,7 @@
 window.arrivalScore = (() => {
   const tracks = {
     invitation: 'media/score/invitation.mp3',
-    silk: 'media/lite/score/silk.mp3',
+    slow: 'media/lite/score/slow-fire.mp3',
     gates: 'media/lite/score/gates.mp3',
     gold: 'media/score/gold.mp3',
     find: 'media/gold/find-me.mp3',
@@ -18,8 +18,9 @@ window.arrivalScore = (() => {
     'g-decide': [[0, 'invitation', .26, .5]],
     'g-phone-film': [[0, 'invitation', .36, .5]],
     'g-car': [
-      [0, 'silk', .5, 1.2, 4.077], [12.3, 'silk', .22, .8], [18.3, 'silk', .52, 1],
-      [33.775, 'silk', .3, .6], [34.275, 'gates', .62, 1.3, 96.049], [60, null, 0, 2.7],
+      // Slow Fire dips under the driver's greeting and Gold's reply.
+      [0, 'slow', .4, 1.2, 0], [12.3, 'slow', .15, .8], [18.3, 'slow', .42, 1.4],
+      [33.775, 'slow', .28, .6], [34.275, 'gates', .62, 1.3, 96.049], [60, null, 0, 2.7],
     ],
     'g-castle': [
       [0, null, 0, .6], [3.167, 'gates', .2, 1.2, 20.516], [11.425, 'gates', .52, .7],
@@ -28,7 +29,8 @@ window.arrivalScore = (() => {
     'g-reception': [[0, 'gold', .46, 1.5]],
     'g-follow': receptionFork,
     'g-desk': receptionFork,
-    'g-ask': [[0, 'find', .1, .8]],
+    // Carry the room score through the invitation. Find Me starts on the dance itself.
+    'g-ask': [[0, 'gold', .1, .8]],
     'g-dance': [
       [0, 'find', .26, .3, -.069], [2.85, 'find', .36, .3], [5.9, 'find', .4, .4],
       [9.75, 'find', .66, .3], [12.4, 'find', .62, .2], [13.9, 'find', .5, .5],
@@ -44,9 +46,9 @@ window.arrivalScore = (() => {
     'g-fork': ['gold', .46, 1.4],
     'g-card': ['find', .26, 1.2],
     'g-desk-answer': ['find', .28, 1.2],
-    'g-dance-choice': ['find', .2, 2.4],
-    'g-dance-talk': ['find', .2, .8],
-    'g-dance-again': ['find', .2, .8],
+    'g-dance-choice': ['gold', .2, 2.4],
+    'g-dance-talk': ['gold', .2, .8],
+    'g-dance-again': ['gold', .2, .8],
   };
 
   function readCue(state, scene, time) {
@@ -69,10 +71,10 @@ window.arrivalScore = (() => {
       return { key, track, gain, duration, position, next };
     }
     const room = places[state.id]
-      || (state.id === 'g-eyes-answer' && state.branch === 'follow' ? ['find', .2, 2.4] : null)
+      || (state.id === 'g-eyes-answer' && state.branch === 'follow' ? ['gold', .2, 2.4] : null)
       || (state.id === 'g-close' && state.branch === 'stay' ? ['find', .24, .6] : null)
       || (scene.music === 'ballroom' ? ['ballroom', .24, .8] : null);
-    if (!room) return { key: state.id, duration: .22 };
+    if (!room) return { key: state.id, duration: .9 };
     const [track, gain, duration] = room;
     return { key: state.id, track, gain, duration };
   }
@@ -84,6 +86,9 @@ window.arrivalScore = (() => {
   }
 
   function create(saved) {
+    // On iOS WebKit a paused seek can get stuck while the song plays from zero.
+    const nav = window.navigator;
+    const ios = /iPhone|iPad|iPod/.test(nav?.userAgent) || (nav?.platform === 'MacIntel' && nav.maxTouchPoints > 1);
     const positions = new Map();
     if (saved) positions.set(saved.track, saved.time);
     let context;
@@ -120,17 +125,27 @@ window.arrivalScore = (() => {
       return context;
     }
 
-    function level(deck, gain, duration) {
+    function blend(from, to, progress) {
+      const angle = progress * Math.PI / 2;
+      return Math.hypot(from * Math.cos(angle), to * Math.sin(angle));
+    }
+
+    function level(deck, gain, duration, overlap = false) {
       deck.level = gain;
       deck.audio.dataset.gain = String(gain);
       clearInterval(deck.ramp);
       if (deck.gain) {
         const now = context.currentTime;
+        const current = deck.gain.value;
         if (typeof deck.gain.cancelAndHoldAtTime === 'function') deck.gain.cancelAndHoldAtTime(now);
         else {
-          const current = deck.gain.value;
           deck.gain.cancelScheduledValues(now);
           deck.gain.setValueAtTime(current, now);
+        }
+        if (overlap) {
+          for (let i = 1; i < 16; i++) {
+            deck.gain.linearRampToValueAtTime(blend(current, gain, i / 16), now + duration * i / 16);
+          }
         }
         if (duration) deck.gain.linearRampToValueAtTime(gain, now + duration);
         else deck.gain.setValueAtTime(gain, now);
@@ -140,7 +155,7 @@ window.arrivalScore = (() => {
         if (!duration) deck.audio.volume = gain;
         else deck.ramp = setInterval(() => {
           const progress = Math.min(1, (performance.now() - start) / (duration * 1000));
-          deck.audio.volume = from + (gain - from) * progress;
+          deck.audio.volume = overlap ? blend(from, gain, progress) : from + (gain - from) * progress;
           if (progress === 1) clearInterval(deck.ramp);
         }, 35);
       }
@@ -150,12 +165,12 @@ window.arrivalScore = (() => {
       if (deck?.track && Number.isFinite(deck.audio.currentTime)) positions.set(deck.track, deck.audio.currentTime);
     }
 
-    function rest(deck, duration = 0) {
+    function rest(deck, duration = 0, overlap = false) {
       if (!deck) return;
       clearTimeout(deck.off);
       deck.off = undefined;
       if (deck.audio.playbackRate !== 1) deck.audio.playbackRate = 1;
-      level(deck, 0, duration);
+      level(deck, 0, duration, overlap);
       if (duration && !deck.audio.paused) {
         deck.off = setTimeout(() => {
           deck.off = undefined;
@@ -195,6 +210,7 @@ window.arrivalScore = (() => {
       }
       const cue = readCue(state, scene, time);
       if (waiting) return; // Hold a continuing track across a normal cut until its first frame.
+      if (cue.position < 0) return; // Let the outgoing score play through the pre-roll.
       const changed = cue.key !== cueKey;
       cueKey = cue.key;
       if (!cue.track) {
@@ -206,34 +222,38 @@ window.arrivalScore = (() => {
         if (cue.next) prepare(cue.next);
         return;
       }
-      if (cue.position < 0) {
-        if (active) rest(active);
-        active = undefined;
-        return;
-      }
+      const overlap = !!active && active.track !== cue.track && !force;
+      const duration = overlap ? Math.max(2.2, cue.duration) : cue.duration;
+      let startAt;
       if (active?.track !== cue.track) {
         const deck = decks.find(item => item !== active && item.track === cue.track) || decks.find(item => item !== active);
-        rest(active, cue.duration);
+        rest(active, duration, overlap);
         put(deck, cue.track);
         clearTimeout(deck.off);
         deck.off = undefined;
-        if (cue.position !== undefined || deck.audio.paused) seek(deck, cue.position ?? positions.get(cue.track) ?? 0);
+        if (cue.position !== undefined || deck.audio.paused) startAt = cue.position ?? positions.get(cue.track) ?? 0;
         active = held = deck;
       }
       const { audio } = active;
       const now = performance.now();
-      // Only a real film seek may jump a running deck. Ease out clock drift
-      // without replaying a syllable or throwing away the audio buffer.
-      if (force && cue.position !== undefined) seek(active, cue.position);
-      const drift = cue.position - audio.currentTime;
-      const rate = !force && !audio.seeking && audio.readyState >= 3 && Math.abs(drift) > .12
-        ? (drift > 0 ? 1.04 : .96) : 1;
-      if (audio.playbackRate !== rate) audio.playbackRate = rate;
-      if (changed || active.level !== cue.gain) level(active, cue.gain, cue.duration);
+      // Issue both commands in one turn. Other browsers can buffer the cue early.
+      if (force && cue.position !== undefined) startAt = cue.position;
+      if (!ios && startAt !== undefined) seek(active, startAt);
       if (audio.paused && !audio.ended && now - active.attemptedAt > 850) {
         active.attemptedAt = now;
         audio.play().catch(() => {});
       }
+      // Only a real film seek may jump a running deck. Ease out clock drift
+      // without replaying a syllable or throwing away the audio buffer.
+      if (ios && startAt !== undefined) seek(active, startAt);
+      const drift = cue.position - audio.currentTime;
+      // Let a correction finish before changing speed again near the threshold.
+      const threshold = (audio.playbackRate - 1) * drift > 0 ? .04 : .12;
+      // On iOS a rate change can interrupt output for over a second.
+      const rate = !ios && !force && !audio.seeking && audio.readyState >= 3 && Math.abs(drift) > threshold
+        ? (drift > 0 ? 1.04 : .96) : 1;
+      if (audio.playbackRate !== rate) audio.playbackRate = rate;
+      if (changed || active.level !== cue.gain) level(active, cue.gain, duration, overlap);
       if (cue.next) prepare(cue.next);
     }
 
@@ -248,7 +268,7 @@ window.arrivalScore = (() => {
       const deck = decks.find(item => item !== active && item.audio.paused && !item.off);
       if (deck && deck.track !== track) {
         put(deck, track);
-        seek(deck, position);
+        if (!ios) seek(deck, position);
       }
     }
 
