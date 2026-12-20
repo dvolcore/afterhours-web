@@ -104,7 +104,7 @@ window.arrivalScore = (() => {
       return { audio, level: 0, attemptedAt: -Infinity };
     });
 
-    function unlock() {
+    function unlock(gesture = false) {
       const Context = window.AudioContext || window.webkitAudioContext;
       if (!context && Context) {
         try {
@@ -121,7 +121,20 @@ window.arrivalScore = (() => {
         }
       }
       if (context?.state !== 'running') context?.resume().catch(() => {});
-      for (const deck of decks) deck.attemptedAt = -Infinity;
+      for (const deck of decks) {
+        deck.attemptedAt = -Infinity;
+        // WebKit grants play permission per element. Include the idle player
+        // in the first tap so the next crossfade needs no further interaction.
+        // There is no source yet, so play cannot resolve. Pause immediately
+        // to leave the element available for prepare() without a media fetch.
+        if (ios && gesture && !deck.primed && !deck.track && deck.audio.paused) {
+          deck.primed = true;
+          deck.audio.play().catch(error => {
+            if (error.name !== 'AbortError') deck.primed = false;
+          });
+          deck.audio.pause();
+        }
+      }
       return context;
     }
 

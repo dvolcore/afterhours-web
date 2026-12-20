@@ -610,12 +610,12 @@
   }
 
   for (const event of ['pointerdown', 'keydown', 'click']) {
-    document.addEventListener(event, () => { if (!state.muted) music.unlock(); }, { capture: true });
+    document.addEventListener(event, () => { if (!state.muted) music.unlock(event !== 'pointerdown'); }, { capture: true });
   }
 
   get('sound').addEventListener('click', () => {
     state.muted = !state.muted;
-    if (!state.muted) music.unlock();
+    if (!state.muted) music.unlock(true);
     applyAudio();
     checkpoint();
   });
