@@ -95,6 +95,8 @@ window.arrivalScore = (() => {
     let active;
     let held;
     let cueKey;
+    let pending;
+    const health = event => window.arrivalHealth?.record(event);
     const decks = Array.from({ length: 2 }, () => {
       const audio = document.createElement('audio');
       audio.hidden = true;
@@ -123,6 +125,7 @@ window.arrivalScore = (() => {
       if (context?.state !== 'running') context?.resume().catch(() => {});
       for (const deck of decks) {
         deck.attemptedAt = -Infinity;
+        if (gesture) deck.failures = 0;
         // WebKit grants play permission per element. Include the idle player
         // in the first tap so the next crossfade needs no further interaction.
         // There is no source yet, so play cannot resolve. Pause immediately
@@ -200,6 +203,7 @@ window.arrivalScore = (() => {
       if (deck.track === track) return;
       rest(deck);
       deck.track = track;
+      deck.failures = 0;
       deck.audio.dataset.track = track;
       deck.audio.loop = track !== 'find';
       deck.audio.src = tracks[track];
@@ -211,9 +215,22 @@ window.arrivalScore = (() => {
       // A pending currentTime assignment on a new element is applied at metadata.
       try {
         deck.audio.currentTime = Math.max(0, position);
+        health('music_seek');
       } catch {
         // Some browsers require metadata before the first seek.
       }
+    }
+
+    function clearStartListeners(audio) {
+      audio.onplaying = audio.onseeked = audio.oncanplay = audio.onerror = null;
+    }
+
+    function cancelPending() {
+      if (!pending) return;
+      const { deck } = pending;
+      pending = undefined;
+      clearStartListeners(deck.audio);
+      rest(deck);
     }
 
     function update(state, scene, time, { stopped, waiting, force = false } = {}) {
@@ -222,6 +239,7 @@ window.arrivalScore = (() => {
         return;
       }
       const cue = readCue(state, scene, time);
+      if (pending && (state.id !== pending.scene || pending.deck.track !== cue.track || force)) cancelPending();
       if (waiting) return; // Hold a continuing track across a normal cut until its first frame.
       if (cue.position < 0) return; // Let the outgoing score play through the pre-roll.
       const changed = cue.key !== cueKey;
@@ -237,28 +255,80 @@ window.arrivalScore = (() => {
       }
       const overlap = !!active && active.track !== cue.track && !force;
       const duration = overlap ? Math.max(2.2, cue.duration) : cue.duration;
-      let startAt;
+      const now = performance.now();
       if (active?.track !== cue.track) {
+        // One request and one seek per handoff, even across hundreds of frame callbacks.
+        if (pending) {
+          pending.gain = cue.gain;
+          // WebKit can signal playing during a seek and never repeat it.
+          // Recheck only an acknowledged start, without issuing another play or seek.
+          pending.finishStart?.();
+          if (!pending) return;
+          if (now - pending.since > 2000 && !pending.stalled) {
+            pending.stalled = true;
+            health('music_stall');
+          }
+          if (now - pending.since > 12000) {
+            pending.deck.failures++;
+            cancelPending();
+          }
+          return;
+        }
         const deck = decks.find(item => item !== active && item.track === cue.track) || decks.find(item => item !== active);
-        rest(active, duration, overlap);
         put(deck, cue.track);
+        // A missing URL gets one retry, then wait for a tap or another track.
+        if (deck.failures >= 2 || (now - deck.attemptedAt < 850 && deck.audio.paused)) return;
         clearTimeout(deck.off);
         deck.off = undefined;
-        if (cue.position !== undefined || deck.audio.paused) startAt = cue.position ?? positions.get(cue.track) ?? 0;
-        active = held = deck;
+        const { audio } = deck;
+        const transition = pending = { deck, since: now, scene: state.id, gain: cue.gain };
+        const promote = () => {
+          if (pending !== transition || audio.paused) return;
+          if (audio.seeking || audio.readyState < 3) {
+            // A still (e.g. a text thread) has no film frame loop.
+            audio.onseeked = audio.oncanplay = transition.finishStart = promote;
+            return;
+          }
+          pending = undefined;
+          deck.failures = 0;
+          clearStartListeners(audio);
+          if (active) rest(active, duration, overlap);
+          active = held = deck;
+          level(deck, transition.gain, duration, overlap);
+          health('music_start');
+        };
+        const fail = () => {
+          if (pending !== transition) return;
+          deck.failures++;
+          cancelPending();
+          health('music_error');
+        };
+        audio.onplaying = promote;
+        audio.onerror = fail;
+        // A preroll fetch can have failed while the other deck was still playing.
+        if (audio.error) audio.load();
+        const startAt = cue.position ?? (audio.paused ? positions.get(cue.track) ?? 0 : undefined);
+        if (!ios && startAt !== undefined) seek(deck, startAt);
+        const starting = audio.paused;
+        if (starting) {
+          deck.attemptedAt = now;
+          health('music_play');
+          audio.play().then(promote, fail);
+        }
+        // On iOS the seek must follow play in the same gesture.
+        if (ios && startAt !== undefined) seek(deck, startAt);
+        if (!starting) promote();
+        if (pending) health('music_wait');
+        return;
       }
       const { audio } = active;
-      const now = performance.now();
-      // Issue both commands in one turn. Other browsers can buffer the cue early.
-      if (force && cue.position !== undefined) startAt = cue.position;
-      if (!ios && startAt !== undefined) seek(active, startAt);
+      if (!ios && force && cue.position !== undefined) seek(active, cue.position);
       if (audio.paused && !audio.ended && now - active.attemptedAt > 850) {
         active.attemptedAt = now;
-        audio.play().catch(() => {});
+        audio.play().catch(() => health('music_error'));
       }
-      // Only a real film seek may jump a running deck. Ease out clock drift
-      // without replaying a syllable or throwing away the audio buffer.
-      if (ios && startAt !== undefined) seek(active, startAt);
+      // Only a real film seek may jump a running deck.
+      if (ios && force && cue.position !== undefined) seek(active, cue.position);
       const drift = cue.position - audio.currentTime;
       // Let a correction finish before changing speed again near the threshold.
       const threshold = (audio.playbackRate - 1) * drift > 0 ? .04 : .12;
@@ -286,6 +356,7 @@ window.arrivalScore = (() => {
     }
 
     function suspendTimed() {
+      cancelPending();
       if (active) {
         held = active;
         // Freeze on the same beat as the stalled picture, with no delayed fade.
@@ -296,6 +367,7 @@ window.arrivalScore = (() => {
     }
 
     function silence() {
+      cancelPending();
       for (const deck of decks) rest(deck);
       active = undefined;
       cueKey = undefined;

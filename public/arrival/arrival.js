@@ -100,6 +100,11 @@
   let suspended = false;
   let pointer;
   let cut = 0;
+  let prepared;
+  let constrained = false;
+  const health = window.arrivalHealth = window.arrivalPlaybackHealth?.create({
+    scene: () => state.id, seat: seat === 'gold' ? 'Gold' : 'Silver',
+  });
 
   const stage = get('stage');
   const picture = get('picture');
@@ -129,14 +134,18 @@
     if (activeFilm) {
       activeFilm.events.abort();
       clearTimeout(activeFilm.timer);
+      clearTimeout(activeFilm.preroll);
       cancelAnimationFrame(activeFilm.tick);
       activeFilm = undefined;
     }
     film.pause();
     film.classList.remove('on');
     film.hidden = true;
-    film.removeAttribute('src');
-    film.load();
+    if (!['s-message', 's-reply', 's-work'].includes(state.id)) prepared = undefined;
+    if (!prepared && !scenes[state.id].video && film.hasAttribute('src')) {
+      film.removeAttribute('src');
+      film.load();
+    }
     caption.hidden = true;
   }
 
@@ -345,7 +354,7 @@
 
   function preferMobileFilm() {
     const connection = navigator.connection;
-    return matchMedia('(max-width: 800px)').matches || connection?.saveData
+    return constrained || matchMedia('(max-width: 800px)').matches || connection?.saveData
       || connection?.downlink < 4 || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
   }
 
@@ -353,13 +362,15 @@
     const id = cut;
     const clip = { scene, events: new AbortController(), timer: 0, ready: false, failed: false };
     // Select once per cut. A resize or fluctuating connection must never restart a shot.
-    let mobile = Boolean(scene.mobileVideo && preferMobileFilm());
+    let mobile = Boolean(scene.mobileVideo && (prepared || preferMobileFilm()));
     activeFilm = clip;
     const listen = (name, callback) => film.addEventListener(name, callback, { signal: clip.events.signal });
     film.hidden = false;
 
     function fail() {
       if (activeFilm !== clip || clip.failed || confirmSkip) return;
+      cancelPreroll();
+      health?.record(film.error ? 'video_error' : 'video_stall');
       if (mobile && !clip.played) {
         mobile = false;
         clip.ready = false;
@@ -394,13 +405,75 @@
 
     function waitForMedia() {
       clearTimeout(clip.timer);
-      if (!suspended && !document.hidden) clip.timer = setTimeout(fail, 10000);
+      if (clip.requested && !suspended && !document.hidden) {
+        clip.deadline ??= performance.now() + 25000;
+        clip.timer = setTimeout(fail, Math.min(10000, clip.deadline - performance.now()));
+      }
     }
     clip.wait = waitForMedia;
 
     function toggleLabel() {
       if (!mediaButton) return;
       mediaButton.textContent = film.paused ? (state.time > (scene.start || 0) ? 'Resume film' : 'Play film') : 'Pause film';
+    }
+
+    function cancelPreroll() {
+      if (clip.preroll) setStatus();
+      clearTimeout(clip.preroll);
+      clip.preroll = 0;
+    }
+    clip.stopPreroll = () => {
+      if (!clip.preroll) return;
+      cancelPreroll();
+      toggleLabel();
+    };
+
+    // On shared links the car's music and the office's first movement compete
+    // with video startup. Buffer only these cold starts, never a resume.
+    // Keep WebKit's play() synchronous with the tap for sound permission.
+    const office = state.id === 's-work';
+    // Desktop/Android Firefox can rebuffer even with 2–3 seconds ahead.
+    // FxiOS uses the synchronous tap path, as does Safari.
+    const gecko = navigator.userAgent.includes('Firefox/');
+    const chromium = navigator.userAgentData?.brands.some(b => b.brand === 'Chromium');
+    const reserve = gecko ? (office ? 6 : 5.2) : (office ? 3.4 : 2.2);
+    function bufferedEdge() {
+      const ranges = film.buffered;
+      const time = film.currentTime;
+      for (let i = 0; i < ranges.length; i++) {
+        if (ranges.start(i) <= time + .05 && time < ranges.end(i)) return ranges.end(i);
+      }
+      return 0;
+    }
+
+    function bufferedStart() {
+      const edge = bufferedEdge();
+      if (!edge) return false;
+      if (clip.played) return edge - film.currentTime >= 5.2 || edge >= (scene.end || film.duration) - .1;
+      return edge >= reserve || (gecko && edge >= 3.5 && film.readyState === 4);
+    }
+
+    // Firefox can still report HAVE_ENOUGH_DATA for seconds after a freeze.
+    // Stop both clocks together only when the download has stopped advancing.
+    let lastEdge = 0, advancedAt = 0, nextCheck = 0;
+    function holdForData(now) {
+      if (film.seeking || now < nextCheck) return false;
+      nextCheck = now + 100;
+      const edge = bufferedEdge();
+      if (edge !== lastEdge) {
+        lastEdge = edge;
+        advancedAt = now;
+      }
+      if (!edge || now - advancedAt < 700 || edge - film.currentTime > 2 ||
+          edge >= (scene.end || film.duration) - .1) return false;
+      clip.preroll = setTimeout(fail, 25000);
+      film.pause();
+      music.suspendTimed();
+      health?.record('video_wait');
+      constrained = true;
+      film.preload = 'auto';
+      setStatus('Buffering film…');
+      return true;
     }
 
     function play() {
@@ -410,6 +483,21 @@
       applyAudio();
       clip.requested = true;
       if (!state.muted && !clip.played) music.prime(state, scene, state.time);
+      if (mobile && (office || state.id === 'g-car') && !clip.played && !state.time && !bufferedStart()
+          && navigator.userActivation?.isActive && (chromium || gecko)) {
+        film.preload = 'auto';
+        mediaButton.textContent = 'Pause film';
+        setStatus('Preparing film…');
+        clip.preroll = setTimeout(startPlayback, gecko ? 9200 : (office ? 4300 : 3400));
+        return;
+      }
+      startPlayback();
+    }
+
+    function startPlayback() {
+      cancelPreroll();
+      if (activeFilm !== clip || clip.failed || suspended || confirmSkip || document.hidden) return;
+      waitForMedia();
       const source = film.src;
       const requested = film.play();
       requested?.catch(error => {
@@ -425,8 +513,7 @@
     }
 
     const mediaButton = addAction(state.time > (scene.start || 0) ? 'Resume film' : 'Play film', () => {
-      if (film.paused) {
-        waitForMedia();
+      if (film.paused && !clip.preroll) {
         play();
       } else {
         suspend();
@@ -436,6 +523,7 @@
       const [time, label] = scene.jump;
       addAction(label, () => {
         if (!clip.ready) return;
+        health?.record('video_seek', 'user');
         film.currentTime = time;
         rememberTime();
         checkpoint();
@@ -445,27 +533,48 @@
     }
     addAction(scene.nextLabel || 'Continue', () => go(scene.next));
     let savedBucket = Math.floor(state.time / 2);
-    listen('loadedmetadata', () => {
+    function ready() {
       if (activeFilm !== clip || clip.failed || clip.ready) return;
       clip.ready = true;
       const max = Math.max(0, Math.min(scene.end || film.duration, film.duration) - .05);
       const startAt = Math.min(Math.max(scene.start || 0, state.time), max);
-      if (Math.abs(film.currentTime - startAt) > .04) film.currentTime = startAt;
+      if (Math.abs(film.currentTime - startAt) > .04) {
+        health?.record('video_seek', 'scene');
+        film.currentTime = startAt;
+      }
       if (scene.jump) actions.children[1].disabled = false;
       updateCaption();
-    });
-    listen('canplay', () => {
+    }
+    listen('loadedmetadata', ready);
+    function show() {
       if (activeFilm !== clip || clip.failed) return;
+      if (clip.preroll && bufferedStart()) startPlayback();
       clearTimeout(clip.timer);
+      clip.timer = 0;
+      clip.deadline = undefined;
       if (clip.ready) {
         film.classList.add('on');
         if (film.requestVideoFrameCallback && !film.paused && !heldFrame.hidden) {
           film.requestVideoFrameCallback(() => revealPicture(id));
         } else revealPicture(id);
       }
+    }
+    listen('canplay', show);
+    listen('progress', () => {
+      if (clip.preroll && bufferedStart()) startPlayback();
+      if (clip.timer && !film.paused && film.readyState < 3) waitForMedia();
     });
-    function followFilm() {
+    // timeupdate can arrive several frames past the authored cut.
+    function finishAtCut() {
+      if (scene.end && film.currentTime >= scene.end) {
+        go(scene.next);
+        return true;
+      }
+      return false;
+    }
+    function followFilm(now) {
       if (activeFilm !== clip || film.paused || clip.failed) return;
+      if (finishAtCut() || (gecko && holdForData(now))) return;
       syncMusic();
       clip.tick = requestAnimationFrame(followFilm);
     }
@@ -478,6 +587,9 @@
       }
       clearTimeout(clip.timer);
       film.classList.add('on');
+      clip.timer = 0;
+      clip.deadline = undefined;
+      health?.record(clip.played ? 'video_play' : 'video_start');
       clip.played = true;
       syncMusic();
       cancelAnimationFrame(clip.tick);
@@ -486,26 +598,34 @@
     });
     listen('waiting', () => {
       cancelAnimationFrame(clip.tick);
-      if (clip.played && !film.seeking) music.suspendTimed();
+      if (clip.played && !film.seeking && !film.paused) {
+        health?.record('video_wait');
+        constrained = true;
+        music.suspendTimed();
+      }
       if (!film.paused && !clip.failed) waitForMedia();
     });
     listen('pause', () => {
+      if (!film.paused) return;
+      clearTimeout(clip.timer);
+      clip.timer = 0;
+      clip.deadline = undefined;
       cancelAnimationFrame(clip.tick);
       if (!film.ended) music.suspendTimed();
       rememberTime();
-      if (!clip.failed) toggleLabel();
+      if (!clip.failed && !clip.preroll) toggleLabel();
       checkpoint();
     });
     listen('timeupdate', () => {
       if (activeFilm !== clip || clip.failed || !clip.ready) return;
       updateCaption();
       rememberTime();
-      if (scene.end && film.currentTime >= scene.end) {
-        go(scene.next);
-        return;
-      }
+      if (finishAtCut()) return;
       const bucket = Math.floor(state.time / 2);
       if (bucket !== savedBucket) {
+        const drops = film.getVideoPlaybackQuality?.().droppedVideoFrames;
+        if (drops > (clip.drops || 0)) health?.record('video_drop');
+        clip.drops = drops;
         savedBucket = bucket;
         checkpoint();
       }
@@ -518,8 +638,16 @@
     listen('error', () => { if (film.error) fail(); });
     film.setAttribute('aria-label', scene.title + ' film');
     film.poster = scene.image;
-    film.src = mobile ? scene.mobileVideo : scene.video;
-    waitForMedia();
+    const url = mobile ? scene.mobileVideo : scene.video;
+    if (prepared === url && !film.error) {
+      // Metadata and canplay can arrive before the player taps Continue.
+      if (film.readyState >= 1) ready();
+      if (film.readyState >= 3) show();
+    } else {
+      film.preload = 'metadata';
+      film.src = url;
+    }
+    prepared = undefined;
     applyAudio();
     if (autoplay && !suspended) play();
   }
@@ -561,6 +689,13 @@
     if (scene.video) renderFilm(scene, autoplay);
     else {
       renderChoice(scene);
+      // Both replies lead to this shot. Keep the same paused decoder and its buffer.
+      if (!prepared && (state.id === 's-message' || state.id === 's-reply')
+          && !document.hidden && !suspended && !navigator.connection?.saveData && preferMobileFilm()) {
+        prepared = scenes['s-work'].mobileVideo;
+        film.preload = 'auto';
+        film.src = prepared;
+      }
       still.decode().then(() => revealPicture(id), () => revealPicture(id));
     }
     title.focus({ preventScroll: true });
@@ -569,7 +704,9 @@
 
   function suspend() {
     suspended = true;
+    activeFilm?.stopPreroll();
     clearTimeout(activeFilm?.timer);
+    if (activeFilm) activeFilm.deadline = undefined;
     cancelAnimationFrame(activeFilm?.tick);
     rememberTime();
     film.pause();
