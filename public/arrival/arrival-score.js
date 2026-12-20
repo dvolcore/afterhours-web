@@ -3,8 +3,8 @@
 window.arrivalScore = (() => {
   const tracks = {
     invitation: 'media/score/invitation.mp3',
-    silk: 'media/score/silk.mp3',
-    gates: 'media/score/gates.mp3',
+    silk: 'media/lite/score/silk.mp3',
+    gates: 'media/lite/score/gates.mp3',
     gold: 'media/score/gold.mp3',
     find: 'media/gold/find-me.mp3',
     ballroom: 'media/silver/ballroom.mp3',
@@ -56,7 +56,7 @@ window.arrivalScore = (() => {
       while (index + 1 < sheet.length && sheet[index + 1][0] <= time) index++;
       const [at, track, gain, duration] = sheet[index];
       const key = state.id + '@' + at;
-      const next = sheet.find(cue => cue[0] > time && cue[1] && cue[1] !== track && cue[4] !== undefined);
+      const next = sheet.find(cue => cue[0] > time && cue[0] - time <= 8 && cue[1] && cue[1] !== track && cue[4] !== undefined);
       if (!track) return { key, duration, next, pastFade: time >= at + duration };
       let position;
       for (let cursor = index; cursor >= 0 && sheet[cursor][1] === track; cursor--) {
@@ -96,7 +96,7 @@ window.arrivalScore = (() => {
       audio.preload = 'auto';
       audio.volume = 0;
       document.body.append(audio);
-      return { audio, level: 0, seekAt: 0, attemptedAt: -Infinity };
+      return { audio, level: 0, attemptedAt: -Infinity };
     });
 
     function unlock() {
@@ -154,6 +154,7 @@ window.arrivalScore = (() => {
       if (!deck) return;
       clearTimeout(deck.off);
       deck.off = undefined;
+      if (deck.audio.playbackRate !== 1) deck.audio.playbackRate = 1;
       level(deck, 0, duration);
       if (duration && !deck.audio.paused) {
         deck.off = setTimeout(() => {
@@ -178,12 +179,12 @@ window.arrivalScore = (() => {
     }
 
     function seek(deck, position) {
+      if (Math.abs(deck.audio.currentTime - position) < .12) return;
       // A pending currentTime assignment on a new element is applied at metadata.
       try {
         deck.audio.currentTime = Math.max(0, position);
-        deck.seekAt = performance.now();
       } catch {
-        // A subsequent update retries once the deck is drawable.
+        // Some browsers require metadata before the first seek.
       }
     }
 
@@ -221,16 +222,26 @@ window.arrivalScore = (() => {
       }
       const { audio } = active;
       const now = performance.now();
-      const drift = Math.abs(audio.currentTime - cue.position);
-      if (cue.position !== undefined && ((force && drift > .08) || (!audio.seeking && now - active.seekAt > 900 && drift > .3))) {
-        seek(active, cue.position);
-      }
+      // Only a real film seek may jump a running deck. Ease out clock drift
+      // without replaying a syllable or throwing away the audio buffer.
+      if (force && cue.position !== undefined) seek(active, cue.position);
+      const drift = cue.position - audio.currentTime;
+      const rate = !force && !audio.seeking && audio.readyState >= 3 && Math.abs(drift) > .12
+        ? (drift > 0 ? 1.04 : .96) : 1;
+      if (audio.playbackRate !== rate) audio.playbackRate = rate;
       if (changed || active.level !== cue.gain) level(active, cue.gain, cue.duration);
       if (audio.paused && !audio.ended && now - active.attemptedAt > 850) {
         active.attemptedAt = now;
         audio.play().catch(() => {});
       }
       if (cue.next) prepare(cue.next);
+    }
+
+    function prime(state, scene, time) {
+      const cue = readCue(state, scene, time);
+      if (cue.track && cue.position !== undefined && active?.track !== cue.track) {
+        prepare([time, cue.track, , , Math.max(0, cue.position)]);
+      }
     }
 
     function prepare([, track, , , position]) {
@@ -244,7 +255,8 @@ window.arrivalScore = (() => {
     function suspendTimed() {
       if (active) {
         held = active;
-        rest(active, .10);
+        // Freeze on the same beat as the stalled picture, with no delayed fade.
+        rest(active);
         active = undefined;
         cueKey = undefined;
       }
@@ -263,7 +275,7 @@ window.arrivalScore = (() => {
       return { track: deck.track, time: Math.round(positions.get(deck.track) * 100) / 100 };
     }
 
-    return { unlock, update, suspendTimed, silence, checkpoint };
+    return { unlock, prime, update, suspendTimed, silence, checkpoint };
   }
 
   return { create, restore };

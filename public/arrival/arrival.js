@@ -164,14 +164,15 @@
     syncMusic();
   }
 
-  function syncMusic(force = false) {
+  function syncMusic() {
     const scene = scenes[state.id];
     const waiting = Boolean(scene.video && (!activeFilm || film.paused || film.seeking || film.readyState < 3));
     music.update(state, scene, scene.video ? film.currentTime : 0, {
       stopped: state.muted || document.hidden || suspended || confirmSkip || completed,
       waiting,
-      force,
+      force: activeFilm?.seeked,
     });
+    if (!waiting && activeFilm) activeFilm.seeked = false;
   }
 
   function holdPreviousFrame() {
@@ -342,15 +343,31 @@
     state.time = Math.max(activeFilm.scene.start || 0, value);
   }
 
+  function preferMobileFilm() {
+    const connection = navigator.connection;
+    return matchMedia('(max-width: 800px)').matches || connection?.saveData
+      || connection?.downlink < 4 || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+  }
+
   function renderFilm(scene, autoplay) {
     const id = cut;
     const clip = { scene, events: new AbortController(), timer: 0, ready: false, failed: false };
+    // Select once per cut. A resize or fluctuating connection must never restart a shot.
+    let mobile = Boolean(scene.mobileVideo && preferMobileFilm());
     activeFilm = clip;
     const listen = (name, callback) => film.addEventListener(name, callback, { signal: clip.events.signal });
     film.hidden = false;
 
     function fail() {
       if (activeFilm !== clip || clip.failed || confirmSkip) return;
+      if (mobile && !clip.played) {
+        mobile = false;
+        clip.ready = false;
+        film.src = scene.video;
+        waitForMedia();
+        if (clip.requested && !suspended) play();
+        return;
+      }
       clip.failed = true;
       clearTimeout(clip.timer);
       rememberTime();
@@ -391,9 +408,12 @@
       suspended = false;
       if (!state.muted) music.unlock();
       applyAudio();
+      clip.requested = true;
+      if (!state.muted && !clip.played) music.prime(state, scene, state.time);
+      const source = film.src;
       const requested = film.play();
       requested?.catch(error => {
-        if (activeFilm !== clip || clip.failed || error.name === 'AbortError') return;
+        if (activeFilm !== clip || clip.failed || source !== film.src || error.name === 'AbortError') return;
         if (error.name === 'NotAllowedError') {
           clearTimeout(clip.timer);
           toggleLabel();
@@ -429,7 +449,8 @@
       if (activeFilm !== clip || clip.failed || clip.ready) return;
       clip.ready = true;
       const max = Math.max(0, Math.min(scene.end || film.duration, film.duration) - .05);
-      film.currentTime = Math.min(Math.max(scene.start || 0, state.time), max);
+      const startAt = Math.min(Math.max(scene.start || 0, state.time), max);
+      if (Math.abs(film.currentTime - startAt) > .04) film.currentTime = startAt;
       if (scene.jump) actions.children[1].disabled = false;
       updateCaption();
     });
@@ -458,7 +479,7 @@
       clearTimeout(clip.timer);
       film.classList.add('on');
       clip.played = true;
-      syncMusic(true);
+      syncMusic();
       cancelAnimationFrame(clip.tick);
       clip.tick = requestAnimationFrame(followFilm);
       toggleLabel();
@@ -489,12 +510,15 @@
         checkpoint();
       }
     });
-    listen('seeked', () => syncMusic(true));
+    listen('seeked', () => {
+      clip.seeked = true;
+      syncMusic();
+    });
     listen('ended', () => { if (film.ended && !clip.failed) go(scene.next); });
     listen('error', () => { if (film.error) fail(); });
     film.setAttribute('aria-label', scene.title + ' film');
     film.poster = scene.image;
-    film.src = scene.video;
+    film.src = mobile ? scene.mobileVideo : scene.video;
     waitForMedia();
     applyAudio();
     if (autoplay && !suspended) play();

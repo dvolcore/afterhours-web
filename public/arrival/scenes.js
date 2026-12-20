@@ -5,7 +5,9 @@ window.arrivalScenes = (() => {
   const silver = file => `media/silver/${file}`;
   const action = (label, next, set, cue) => ({ label, next, set, cue });
   const card = (title, image, copy, actions, extra) => ({ title, image, copy, actions, ...extra });
-  const film = (title, image, copy, next, video, extra) => ({ title, image, copy, next, video, ...extra });
+  const film = (title, image, copy, next, video, extra) => ({
+    title, image, copy, next, video, mobileVideo: video.replace('media/', 'media/lite/'), ...extra,
+  });
   const gf = (title, file, copy, next, extra) => film(title, gold(file + '-first.jpg'), copy, next, gold(file + '.mp4'), extra);
   const story = file => silver('story/' + file);
   const sf = (title, file, copy, next, nextLabel, extra) =>
